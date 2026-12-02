@@ -2,7 +2,9 @@ import sqlite3
 
 
 def ligar():
-    return sqlite3.connect("inventariotech.db")
+    conn = sqlite3.connect("inventariotech.db")
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
 
 
 def criar_tabelas():
@@ -15,6 +17,14 @@ def criar_tabelas():
             nome TEXT NOT NULL UNIQUE
         )
     """)
+    cursor.execute(""" 
+        CREATE TABLE IF NOT EXISTS utilizadores (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            nome_competo TEXT
+   )                      
+     """)
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS equipamentos (
@@ -29,5 +39,18 @@ def criar_tabelas():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS manutencoes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            equipamento_id INTEGER NOT NULL,
+            data_manutencao TEXT NOT NULL,
+            tipo TEXT NOT NULL,
+            descricao TEXT,
+            custo REAL DEFAULT 0.0,
+            FOREIGN KEY (equipamento_id) REFERENCES equipamentos(id) ON DELETE CASCADE
+        )
+    """)
+
     conn.commit()
     conn.close()
+    
