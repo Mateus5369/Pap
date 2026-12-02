@@ -86,3 +86,11 @@ def listar_equipamentos(termo_pesquisa=""):
     resultado = cursor.fetchall()
     conn.close()
     return resultado
+
+
+def remover_categoria(categoria_id):
+    conn = ligar()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM categorias WHERE id = ?", (categoria_id))
+    conn.commit()
+    conn.close()
